@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — Hoang Anh Quan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="navbar">
+    <a class="brand" href="index.html">quan<span>@embedded</span>:~$</a>
+    <ul class="navlinks">
+      <li><a href="index.html">home</a></li>
+      <li><a href="projects.html">projects</a></li>
+      <li><a href="blog.html" class="active">blog</a></li>
+      <li><a href="contact.html">contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <div class="page-eyebrow">$ tail -f ~/notes.log</div>
+    <h1 class="page-title">Technical notes</h1>
+    <p class="page-sub">Ghi chú và bài viết ngắn về Linux, embedded systems, và computer vision — những gì mình học được trong quá trình làm dự án thực tế.</p>
+  </div>
+
+  <section class="no-border">
+    <a class="post-card" href="blog/fabric-defect-detection.html">
+      <div class="post-meta"><span class="cat">computer-vision</span> · 12 Jul 2026 · 4 min read</div>
+      <div class="post-title">Xây dựng hệ thống phát hiện lỗi vải thời gian thực với YOLOv8</div>
+      <div class="post-excerpt">Cách mình thiết kế pipeline xử lý RTSP stream trên edge device chạy Linux, từ thu thập dữ liệu, gán nhãn đến tối ưu độ trễ inference trên dây chuyền sản xuất thực tế.</div>
+    </a>
+
+    <a class="post-card" href="blog/freertos-multitasking.html">
+      <div class="post-meta"><span class="cat">embedded</span> · 5 Jul 2026 · 3 min read</div>
+      <div class="post-title">Thiết kế firmware đa nhiệm với FreeRTOS trên ESP32</div>
+      <div class="post-excerpt">Bài học rút ra khi tách các tác vụ cảm biến, điều khiển động cơ và đồng bộ cloud thành các task riêng biệt để tránh block lẫn nhau.</div>
+    </a>
+  </section>
+
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="prompt-final">quan@embedded:~$ contact --open</div>
+    <h2>Let's build something.</h2>
+    <p class="sub">Open to Embedded Linux Engineer internships and collaboration.</p>
+    <div class="contact-links">
+      <a href="mailto:hoanganhquan29082004@gmail.com">✉ Email</a>
+      <a href="tel:+84944015088">☎ Call</a>
+      <a href="https://www.linkedin.com/in/hoang-anh-quan-62a0b934b" target="_blank" rel="noopener">in LinkedIn</a>
+      <a href="contact.html">✎ Contact form</a>
+    </div>
+    <div class="copyright">© 2026 Hoang Anh Quan — hoangquan68.id.vn</div>
+  </div>
+</footer>
+
+</body>
+</html>

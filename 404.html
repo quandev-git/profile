@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found — Hoàng Anh Quân</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#04142b">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif; color: #eaf6ff; text-align: center;
+      background: linear-gradient(180deg, #164f99 0%, #5ba3e2 42%, #dcefff 58%, #1d63a8 59%, #072a57 80%, #04142b 100%);
+    }
+    main { position: relative; z-index: 1; padding: 24px; }
+    .code {
+      margin: 0; font-family: "Cormorant Garamond", serif; font-weight: 500;
+      font-size: clamp(5rem, 22vw, 11rem); line-height: 1; letter-spacing: .08em;
+      text-shadow: 0 2px 40px rgba(6, 40, 90, .5);
+    }
+    p { margin: 12px auto 30px; max-width: 34ch; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 14px rgba(6, 40, 90, .6); }
+    a {
+      display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px;
+      font: 500 .8rem/1 inherit; letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+      color: #04142b; background: linear-gradient(135deg, #b4f3ff, #3fd3f5 48%, #2a9ae6);
+      box-shadow: 0 10px 30px -12px rgba(63, 211, 245, .6);
+      transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+    }
+    a:hover { transform: translateY(-2px); }
+    a:focus-visible { outline: 2px solid #d6f8ff; outline-offset: 3px; }
+    .ring {
+      position: fixed; left: 50%; top: 59%; width: 40vmin; height: 12vmin; margin: -6vmin 0 0 -20vmin;
+      border: 1.5px solid rgba(214, 248, 255, .5); border-radius: 50%;
+      animation: ripple 4s cubic-bezier(.12, .6, .3, 1) infinite;
+    }
+    .ring:nth-child(2) { animation-delay: 1.3s; }
+    .ring:nth-child(3) { animation-delay: 2.6s; }
+    @keyframes ripple { from { transform: scale(.1); opacity: 0; } 15% { opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .ring { animation: none; opacity: .4; } }
+  </style>
+</head>
+<body>
+  <div aria-hidden="true"><span class="ring"></span><span class="ring"></span><span class="ring"></span></div>
+  <main>
+    <h1 class="code">404</h1>
+    <p>This moment has drifted out to sea. The page you are looking for does not exist or has moved.</p>
+    <a href="/">Back to home</a>
+  </main>
+</body>
+</html>
