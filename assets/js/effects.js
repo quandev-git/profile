@@ -917,6 +917,146 @@
     }
   }
 
+  /* ------------------------------------------------------------------------
+     G. Motion recap — reel tự chạy, dựng từ các ảnh trong .gallery
+     Tự dừng khi ra khỏi màn hình / tab ẩn; giảm chuyển động: không tự chạy.
+     ------------------------------------------------------------------------ */
+  function initReel() {
+    const reel = doc.querySelector("[data-reel]");
+    if (!reel) return;
+    const stage = reel.querySelector("[data-reel-stage]");
+    const bar = reel.querySelector("[data-reel-progress]");
+    const count = reel.querySelector("[data-reel-count]");
+    const toggle = reel.querySelector("[data-reel-toggle]");
+
+    const shots = [...doc.querySelectorAll(".gallery .photo[data-lightbox]")].map((a) => {
+      const img = a.querySelector("img");
+      const [title, ...rest] = (a.dataset.caption || img?.alt || "").split(" — ");
+      const w = +(img?.getAttribute("width") || 1), h = +(img?.getAttribute("height") || 1);
+      return { src: a.getAttribute("href"), alt: img?.alt || "", ratio: w / h, title, sub: rest.join(" — ") };
+    });
+    const N = shots.length;
+    if (!N) return;
+
+    const DUR = 5200;
+    const pad = (n) => String(n).padStart(2, "0");
+    reel.style.setProperty("--reel-dur", DUR + "ms");
+    stage.textContent = "";
+
+    const slides = shots.map((s, i) => {
+      const fig = el("figure", "reel__slide " + (s.ratio >= 1.3 ? "shape-wide" : s.ratio <= .85 ? "shape-tall" : "shape-square"), stage);
+      fig.setAttribute("role", "group");
+      fig.setAttribute("aria-roledescription", "slide");
+      fig.setAttribute("aria-label", `${i + 1} of ${N}: ${s.title}`);
+      fig.style.setProperty("--kb", "reel-kb-" + (i % 4));
+      const back = el("img", "reel__backdrop", fig);
+      back.alt = ""; back.decoding = "async";
+      const media = el("img", "reel__media", fig);
+      media.alt = s.alt; media.decoding = "async";
+      const cap = el("figcaption", "reel__caption", fig);
+      el("strong", "", cap).textContent = s.title;
+      if (s.sub) el("span", "", cap).textContent = s.sub;
+      return fig;
+    });
+
+    const segs = shots.map((s, i) => {
+      const li = el("li", "", bar);
+      const b = el("button", "reel__seg", li);
+      b.type = "button";
+      b.setAttribute("aria-label", `Go to moment ${i + 1}: ${s.title}`);
+      el("i", "", b);
+      b.addEventListener("click", () => go(i));
+      return b;
+    });
+
+    const load = (i) => {
+      const f = slides[i];
+      if (f.dataset.loaded) return;
+      f.dataset.loaded = "1";
+      f.querySelectorAll("img").forEach((im) => { im.src = shots[i].src; });
+    };
+
+    let idx = -1, elapsed = 0, last = 0, raf = 0, leaveT = 0;
+    let playing = motionOK(), inView = false;
+    const running = () => playing && inView && !doc.hidden;
+
+    function paint() {
+      const p = Math.min(1, elapsed / DUR);
+      segs.forEach((b, i) => b.style.setProperty("--p", i < idx ? 1 : i === idx ? p : 0));
+    }
+
+    function go(n) {
+      n = (n + N) % N;
+      const prev = slides[idx];
+      if (n !== idx) {
+        slides.forEach((s) => s.classList.remove("is-leaving"));
+        if (prev) {
+          prev.classList.remove("is-active");
+          prev.classList.add("is-leaving");
+          clearTimeout(leaveT);
+          leaveT = setTimeout(() => prev.classList.remove("is-leaving"), 1300);
+        }
+      }
+      idx = n; elapsed = 0; last = 0;
+      load(n); load((n + 1) % N);
+      const cur = slides[n];
+      const media = cur.querySelector(".reel__media");
+      media.style.animation = "none"; void media.offsetWidth; media.style.animation = "";  // chạy lại Ken Burns
+      cur.classList.add("is-active");
+      slides.forEach((s, i) => s.setAttribute("aria-hidden", i === n ? "false" : "true"));
+      segs.forEach((b, i) => (i === n ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+      if (count) count.textContent = pad(n + 1) + " / " + pad(N);
+      paint();
+    }
+
+    function tick(t) {
+      raf = 0;
+      if (!running()) return;
+      if (last) elapsed += t - last;
+      last = t;
+      if (elapsed >= DUR) go(idx + 1);
+      paint();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      const run = running();
+      reel.classList.toggle("is-playing", playing);
+      reel.classList.toggle("is-paused", !run);
+      toggle.setAttribute("aria-label", playing ? "Pause recap" : "Play recap");
+      stage.setAttribute("aria-live", playing ? "off" : "polite");
+      if (run && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+    }
+
+    toggle.addEventListener("click", () => { playing = !playing; sync(); });
+    reel.querySelector("[data-reel-prev]").addEventListener("click", () => go(idx - 1));
+    reel.querySelector("[data-reel-next]").addEventListener("click", () => go(idx + 1));
+    reel.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
+    });
+
+    // Vuốt trên màn hình cảm ứng
+    let sx = null;
+    stage.addEventListener("pointerdown", (e) => { sx = e.pointerType === "mouse" ? null : e.clientX; });
+    stage.addEventListener("pointerup", (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx;
+      sx = null;
+      if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: .35 }).observe(stage);
+    } else inView = true;
+    doc.addEventListener("visibilitychange", sync);
+    mqReduce.addEventListener?.("change", () => { if (mqReduce.matches) playing = false; sync(); });
+
+    reel.classList.add("is-ready");
+    go(0);
+    sync();
+  }
+
   /* ------------------------------------------------------------------------ */
   function boot() {
     [
@@ -926,6 +1066,7 @@
       initPageTransitions,
       initGalleryTransitions,
       initCursorParallax,
+      initReel,
     ].forEach((fn) => {
       try { fn(); } catch (err) { console.error("[effects] " + fn.name, err); }
     });

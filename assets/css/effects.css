@@ -258,3 +258,118 @@ html.lb-open .cursor-glow { opacity: 0; }
   .lb__halo, .lb__shine, .lb__edge { display: none; }
   .lb__backdrop, .lb__caption, .lb__btn { transition-duration: .01ms; }
 }
+
+/* ==========================================================================
+   Motion recap — reel tự chạy (Ken Burns + crossfade), dựng từ gallery
+   ========================================================================== */
+.reel { margin-top: clamp(56px, 9vh, 96px); }
+.reel__head { margin-bottom: 18px; }
+.reel__head .eyebrow { margin-bottom: 8px; }
+.reel__title {
+  margin: 0; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.1;
+}
+
+.reel__stage {
+  position: relative; isolation: isolate; overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg); border: 1px solid var(--line);
+  background: var(--navy-950);
+  box-shadow: 0 40px 90px -45px rgba(0, 0, 0, .85);
+  touch-action: pan-y;
+}
+@media (max-width: 640px) { .reel__stage { aspect-ratio: 4 / 5; } }
+.reel__fallback { width: 100%; height: 100%; object-fit: cover; }
+
+.reel__slide {
+  position: absolute; inset: 0; margin: 0; overflow: hidden;
+  opacity: 0; visibility: hidden;
+  transition: opacity 1.2s var(--ease-in-out), visibility 0s linear 1.2s;
+}
+.reel__slide.is-active { opacity: 1; visibility: visible; z-index: 2; transition: opacity 1.2s var(--ease-in-out), visibility 0s; }
+.reel__slide.is-leaving { opacity: 1; visibility: visible; z-index: 1; transition: none; }
+
+.reel__backdrop {
+  position: absolute; inset: -8%; width: 116%; height: 116%; max-width: none;
+  object-fit: cover; filter: blur(26px) saturate(1.25) brightness(.55);
+}
+.reel__media {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; will-change: transform;
+}
+@media (min-width: 641px) { .shape-wide .reel__media { object-fit: cover; } }
+@media (max-width: 640px) { .shape-tall .reel__media { object-fit: cover; } }
+
+.reel__slide::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 48%; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgba(2, 12, 28, .88), rgba(2, 12, 28, 0));
+}
+.reel__caption {
+  position: absolute; z-index: 2;
+  left: clamp(18px, 4vw, 44px); right: 18px; bottom: clamp(18px, 4vw, 40px);
+}
+.reel__caption strong {
+  display: block; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(1.5rem, 3.2vw, 2.5rem); line-height: 1.1; color: var(--ink);
+}
+.reel__caption span { display: block; margin-top: 6px; color: var(--ink-muted); font-size: .95rem; }
+.reel__caption span::first-letter { text-transform: uppercase; }
+.reel__caption > * {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+}
+.reel__slide.is-active .reel__caption > * { opacity: 1; transform: none; transition-delay: .45s; }
+.reel__slide.is-active .reel__caption span { transition-delay: .62s; }
+
+/* Ken Burns: mỗi slide một hướng (--kb), thời lượng theo --reel-dur */
+.reel__slide.is-active .reel__media,
+.reel__slide.is-leaving .reel__media {
+  animation: var(--kb, reel-kb-0) calc(var(--reel-dur, 5200ms) + 1400ms) linear both;
+}
+.reel.is-paused .reel__media { animation-play-state: paused; }
+@keyframes reel-kb-0 { from { transform: scale(1.02) translate3d(-1.5%, 1%, 0); } to { transform: scale(1.12) translate3d(1.5%, -1%, 0); } }
+@keyframes reel-kb-1 { from { transform: scale(1.13) translate3d(1%, 1.5%, 0); } to { transform: scale(1.02) translate3d(-1%, -1%, 0); } }
+@keyframes reel-kb-2 { from { transform: scale(1.04) translate3d(1.5%, 0, 0); } to { transform: scale(1.13) translate3d(-1.5%, 1%, 0); } }
+@keyframes reel-kb-3 { from { transform: scale(1.12) translate3d(0, -1.5%, 0); } to { transform: scale(1.02) translate3d(0, 1.5%, 0); } }
+
+/* Thanh điều khiển */
+.reel__bar { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.reel:not(.is-ready) .reel__bar { display: none; }
+.reel__btn {
+  flex: none; width: 40px; height: 40px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06);
+  color: var(--ink); cursor: pointer;
+  transition: background-color .3s, border-color .3s, transform .3s var(--ease-out);
+}
+.reel__btn:hover { background: rgba(255, 255, 255, .15); border-color: rgba(255, 255, 255, .6); }
+.reel__btn:active { transform: scale(.94); }
+.reel__btn:focus-visible { outline: 2px solid var(--cyan-300); outline-offset: 3px; }
+.reel__btn svg { width: 16px; height: 16px; fill: currentColor; }
+.reel__btn--toggle { width: 46px; height: 46px; }
+.reel__btn--toggle .i-play { display: none; }
+.reel:not(.is-playing) .reel__btn--toggle .i-play { display: block; }
+.reel:not(.is-playing) .reel__btn--toggle .i-pause { display: none; }
+
+.reel__progress { flex: 1; min-width: 0; display: flex; gap: 4px; margin: 0 6px; padding: 0; list-style: none; }
+.reel__progress li { flex: 1; min-width: 0; }
+.reel__seg { position: relative; display: block; width: 100%; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.reel__seg::before,
+.reel__seg i {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 3px; margin-top: -1.5px; border-radius: 2px;
+}
+.reel__seg::before { background: rgba(255, 255, 255, .18); transition: background-color .3s; }
+.reel__seg:hover::before { background: rgba(255, 255, 255, .38); }
+.reel__seg i { background: linear-gradient(90deg, var(--cyan-300), #fff); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.reel__seg:focus-visible { outline: 2px solid var(--cyan-300); outline-offset: 1px; border-radius: 4px; }
+.reel__count {
+  flex: none; min-width: 4.6em; text-align: right;
+  font-size: .78rem; letter-spacing: .14em; font-variant-numeric: tabular-nums; color: var(--ink-faint);
+}
+@media (max-width: 480px) { .reel__count { display: none; } .reel__progress { margin-right: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reel__media { animation: none !important; }
+  .reel__slide, .reel__caption > * { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
