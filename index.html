@@ -24,8 +24,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261231a">
-  <link rel="stylesheet" href="assets/css/effects.css?v=20261231a">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231b">
+  <link rel="stylesheet" href="assets/css/effects.css?v=20261231b">
+  <link rel="stylesheet" href="assets/css/recap.css?v=20261231b">
   <script>
     /* Hide content awaiting effects only while JS works; undone after 3s if effects.js fails to load */
     (function (r) {
@@ -36,7 +37,8 @@
       }, 3000);
     })(document.documentElement);
   </script>
-  <script defer src="assets/js/effects.js?v=20261231a"></script>
+  <script defer src="assets/js/effects.js?v=20261231b"></script>
+  <script defer src="assets/js/recap.js?v=20261231b"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -78,6 +80,7 @@
         <div class="hero__cta" data-seq>
           <a class="btn btn--primary" href="#moments" data-scene-link>View moments</a>
           <a class="btn btn--ghost" href="#about" data-scene-link>About me</a>
+          <button class="btn btn--ghost btn--play" type="button" data-recap-open><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg>Watch recap</button>
         </div>
       </div>
 
@@ -216,6 +219,9 @@
             </button>
             <ol class="reel__progress" data-reel-progress></ol>
             <span class="reel__count" data-reel-count aria-hidden="true"></span>
+            <button class="reel__btn" type="button" data-recap-open aria-label="Watch the recap full screen">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4.5v1.5h-3v3H2zm7.5 0H14v4.5h-1.5v-3h-3zM2 9.5h1.5v3h3V14H2zm10.5 0H14V14H9.5v-1.5h3z"/></svg>
+            </button>
           </div>
         </div>
       </div>

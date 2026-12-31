@@ -978,7 +978,7 @@
 
     let idx = -1, elapsed = 0, last = 0, raf = 0, leaveT = 0;
     let playing = motionOK(), inView = false;
-    const running = () => playing && inView && !doc.hidden;
+    const running = () => playing && inView && !doc.hidden && !root.classList.contains("cin-open");
 
     function paint() {
       const p = Math.min(1, elapsed / DUR);
@@ -1050,6 +1050,7 @@
       new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: .35 }).observe(stage);
     } else inView = true;
     doc.addEventListener("visibilitychange", sync);
+    doc.addEventListener("haq:cinema", sync);
     mqReduce.addEventListener?.("change", () => { if (mqReduce.matches) playing = false; sync(); });
 
     reel.classList.add("is-ready");
