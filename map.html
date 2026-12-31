@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Vietnam — Hoàng Anh Quân</title>
+  <meta name="description" content="Every province of Vietnam I've been to so far, with the photos I brought back. 34 provinces, one map, still filling in.">
+  <link rel="canonical" href="https://hoangquan68.id.vn/map">
+  <meta name="theme-color" content="#04142b">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hoàng Anh Quân">
+  <meta property="og:title" content="My Vietnam — Hoàng Anh Quân">
+  <meta property="og:description" content="Every province of Vietnam I've been to so far, with the photos I brought back.">
+  <meta property="og:url" content="https://hoangquan68.id.vn/map">
+  <meta property="og:image" content="https://hoangquan68.id.vn/assets/img/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="My Vietnam — Hoàng Anh Quân">
+  <meta name="twitter:description" content="Every province of Vietnam I've been to so far, with the photos I brought back.">
+  <meta name="twitter:image" content="https://hoangquan68.id.vn/assets/img/og-cover.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preload" as="fetch" href="assets/data/vn34.json?v=20261231g" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"></noscript>
+
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231g">
+  <link rel="stylesheet" href="assets/css/effects.css?v=20261231g">
+  <link rel="stylesheet" href="assets/css/holidays.css?v=20261231g">
+  <link rel="stylesheet" href="assets/css/map.css?v=20261231g">
+  <script defer src="assets/js/effects.js?v=20261231g"></script>
+  <script defer src="assets/js/holidays.js?v=20261231g"></script>
+  <script defer src="assets/js/map.js?v=20261231g"></script>
+  <!-- Google Analytics 4 (Firebase): tải trễ để không làm chậm trang -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "G-KHS9WJK63Q");
+    addEventListener("load", function () {
+      setTimeout(function () {
+        var s = document.createElement("script");
+        s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=G-KHS9WJK63Q";
+        document.head.appendChild(s);
+      }, 1500);
+    });
+  </script>
+</head>
+<body class="page-map">
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="./" aria-label="Hoàng Anh Quân — home">
+      <span class="brand__mark" aria-hidden="true"></span>HOÀNG ANH QUÂN
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="./#moments">Moments</a></li>
+        <li><a href="map" aria-current="page">My Vietnam</a></li>
+        <li><a href="./#about">About Me</a></li>
+        <li><a href="builds">Builds</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="content" class="mp">
+    <section class="mp-intro container" aria-labelledby="mp-title">
+      <p class="eyebrow">My Vietnam · 34 provinces</p>
+      <h1 id="mp-title" class="mp-intro__title">Where I've <em>been</em></h1>
+      <p class="mp-intro__lead">One map, one country, every province I've set foot in — and the light I found there. Tap a province to open its moments.</p>
+      <div class="mp-stats" data-stats aria-live="polite">
+        <div class="mp-stats__big"><b data-count>0</b><span>/ 34 provinces</span></div>
+        <div class="mp-stats__bar" aria-hidden="true"><i data-bar></i></div>
+        <ul class="mp-stats__regions">
+          <li><span>North</span><b data-region="north">0/15</b></li>
+          <li><span>Central</span><b data-region="central">0/11</b></li>
+          <li><span>South</span><b data-region="south">0/8</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mp-stage container" aria-label="Map of Vietnam">
+      <div class="mp-map" data-map>
+        <p class="mp-map__loading" data-loading>Drawing the map…</p>
+        <div class="mp-tip" data-tip hidden></div>
+      </div>
+
+      <aside class="mp-panel" data-panel aria-live="polite">
+        <div class="mp-panel__empty" data-empty>
+          <p class="eyebrow">Pick a place</p>
+          <h2 class="mp-panel__title">Tap a province</h2>
+          <p class="mp-panel__text">Lit provinces are places I've already been. The dim ones are still waiting for me.</p>
+        </div>
+        <div class="mp-panel__body" data-body hidden></div>
+      </aside>
+    </section>
+
+    <section class="mp-list container" aria-labelledby="mp-list-title">
+      <h2 id="mp-list-title" class="mp-list__title">All 34 provinces</h2>
+      <div class="mp-list__groups" data-list></div>
+    </section>
+  </main>
+
+  <dialog class="mp-lb" data-lb aria-label="Photo viewer">
+    <figure class="mp-lb__fig">
+      <img data-lb-img alt="">
+      <figcaption data-lb-cap></figcaption>
+    </figure>
+    <button class="mp-lb__btn mp-lb__prev" type="button" data-lb-prev aria-label="Previous photo">‹</button>
+    <button class="mp-lb__btn mp-lb__next" type="button" data-lb-next aria-label="Next photo">›</button>
+    <button class="mp-lb__btn mp-lb__close" type="button" data-lb-close aria-label="Close">×</button>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>© 2026 Hoàng Anh Quân · Still young. Still trying. Still chasing the light.</p>
+      <p><button class="mp-owner-link" type="button" data-owner-btn>Owner sign-in</button> · <a href="./">Back to the light ↑</a></p>
+    </div>
+  </footer>
+</body>
+</html>

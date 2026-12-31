@@ -14,7 +14,9 @@
       ".firebaserc",
       ".gitignore",
       ".github/**",
-      ".github"
+      ".github",
+      "firestore.rules",
+      "firestore.indexes.json"
     ],
     "cleanUrls": true,
     "trailingSlash": false,
@@ -63,6 +65,37 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/cv",
+        "destination": "/builds",
+        "type": 301
+      },
+      {
+        "source": "/projects",
+        "destination": "/builds",
+        "type": 301
+      },
+      {
+        "source": "/blog",
+        "destination": "/builds",
+        "type": 301
+      },
+      {
+        "source": "/blog/**",
+        "destination": "/builds",
+        "type": 301
+      },
+      {
+        "source": "/contact",
+        "destination": "/builds",
+        "type": 301
+      }
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   }
 }
