@@ -511,7 +511,11 @@
     const force = /[?&]recap\b/.test(location.search);
     if (force || !store.get()) {
       // ưu tiên tải ảnh nền của màn hỏi + 2 ảnh đầu
-      setTimeout(openGate, 350);
+      setTimeout(() => {
+        // đợi màn chào mừng ngày lễ (holidays.js) xong rồi mới hỏi xem recap
+        if (window.__haqCelebrating) doc.addEventListener("haq:celebrate-end", () => setTimeout(openGate, 200), { once: true });
+        else openGate();
+      }, 350);
     }
   }
 

@@ -6,6 +6,7 @@
      hiện banner lời chúc và hiệu ứng nền (hoa mai, tuyết, lồng đèn, pháo hoa...).
    - Ngày "hôm nay" theo giờ Việt Nam.
    - Thử nghiệm: ?date=2027-02-06 (giả lập ngày) · ?holiday=tet (ép chủ đề) · ?holiday=off
+     ?celebrate (xem lại màn chào mừng) · ?countdown (giả lập 13 giây cuối năm)
    ========================================================================== */
 (function () {
   "use strict";
@@ -148,12 +149,13 @@
   /* ======================= Ngày giờ Việt Nam ======================= */
   const params = new URLSearchParams(location.search);
   const fakeDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get("date") || "") ? params.get("date") : null;
+  const tOffset = params.has("countdown") ? Date.UTC(new Date().getUTCFullYear(), 11, 31, 16, 59, 47) - Date.now() : 0;
   function vnNow() {
     if (fakeDate) { const [y, m, d] = fakeDate.split("-").map(Number); return { y, m, d, h: 12, mi: 0, s: 0 }; }
     const parts = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "numeric", day: "numeric",
       hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23",
-    }).formatToParts(new Date());
+    }).formatToParts(new Date(Date.now() + tOffset));
     const g = (t) => +parts.find((p) => p.type === t).value;
     return { y: g("year"), m: g("month"), d: g("day"), h: g("hour"), mi: g("minute"), s: g("second") };
   }
@@ -222,101 +224,176 @@
     }
   }
 
-  /* ======================= Hiệu ứng nền ======================= */
+  /* ======================= Hiệu ứng nền + màn chào mừng ======================= */
+  // ambient: chạy nền suốt dịp lễ · show: màn chào mừng toàn màn hình · fw: pháo hoa
   const FX = {
-    newyear: { kind: "fireworks", colors: ["#ffd98a", "#fff3c4", "#7fe9ff", "#ff9ec7", "#b9a4ff"] },
-    tet: { kind: "blossom", colors: ["#ffd23f", "#ffc21a", "#ffb3c6", "#ff8fab"] },
-    midautumn: { kind: "lantern", colors: ["#ff9f43", "#ffb84d", "#ff6b4a"] },
-    christmas: { kind: "snow", colors: ["#ffffff", "#e8f6ff", "#cfeaff"] },
-    valentine: { kind: "heart", colors: ["#ff6b9a", "#ff9ec0", "#ffd1e0"] },
-    women: { kind: "petal", colors: ["#ff9ec0", "#ffc2d6", "#ffe3ec"] },
-    teachers: { kind: "petal", colors: ["#fff6d6", "#ffe08a", "#ffffff"] },
-    national: { kind: "star", colors: ["#ffd23f", "#ff5a4f"] },
-    halloween: { kind: "ember", colors: ["#ff8c32", "#ffb347", "#b388ff"] },
+    newyear:   { ambient: ["sparkle", "confetti"], show: ["confetti", "sparkle"], fw: true, colors: ["#ffd98a", "#fff3c4", "#ffb347", "#7fe9ff", "#ff9ec7", "#b9a4ff"] },
+    tet:       { ambient: ["blossom"], show: ["blossom", "envelope"], fw: true, colors: ["#ffd23f", "#ffc21a", "#ffe066", "#ffb3c6", "#ff8fab", "#ff5a4f"] },
+    midautumn: { ambient: ["lantern"], show: ["lantern", "sparkle"], fw: false, moon: true, colors: ["#ff9f43", "#ffb84d", "#ff6b4a", "#ffd166"] },
+    christmas: { ambient: ["snow"], show: ["snow", "sparkle"], fw: false, colors: ["#ffffff", "#e8f6ff", "#cfeaff", "#ffd98a"] },
+    valentine: { ambient: ["heart"], show: ["heart", "sparkle"], fw: true, colors: ["#ff6b9a", "#ff9ec0", "#ffd1e0", "#ff3d7f"] },
+    women:     { ambient: ["petal"], show: ["petal", "heart"], fw: false, colors: ["#ff9ec0", "#ffc2d6", "#ffe3ec", "#f783ac"] },
+    teachers:  { ambient: ["petal"], show: ["petal", "sparkle"], fw: false, colors: ["#fff6d6", "#ffe08a", "#ffffff", "#f5c542"] },
+    national:  { ambient: ["star"], show: ["star", "confetti"], fw: true, colors: ["#ffd23f", "#ff5a4f", "#ffe680", "#ff2d2d"] },
+    halloween: { ambient: ["ember"], show: ["ember", "bat"], fw: true, colors: ["#ff8c32", "#ffb347", "#b388ff", "#7cff6b"] },
   };
 
-  function startFx(theme) {
-    const cfg = FX[theme];
-    if (!cfg || mqReduce.matches) return;
-    const cv = doc.createElement("canvas");
-    cv.className = "hol-fx";
-    cv.setAttribute("aria-hidden", "true");
-    doc.body.appendChild(cv);
-    const ctx = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, parts = [], sparks = [], raf = 0, last = 0, nextBurst = 600;
+  function createFx(canvas, cfg, mode) {
+    const show = mode === "show";
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, dpr = 1, parts = [], sparks = [], rockets = [], flashes = [], raf = 0, last = 0;
+    let nextBurst = show ? 200 : 900, alive = true;
+    const kinds = show ? cfg.show : cfg.ambient;
     const rnd = (a, b) => a + Math.random() * (b - a);
     const pick = (a) => a[INT(Math.random() * a.length)];
-    const rising = cfg.kind === "lantern" || cfg.kind === "ember";
+    const RISING = { lantern: 1, ember: 1, sparkle: 1 };
+    const SIZE = {                                    // bán kính (px) ở chế độ nền
+      blossom: [12, 22], petal: [10, 18], heart: [12, 24], star: [10, 19], lantern: [16, 30],
+      snow: [2, 5.5], ember: [2, 4.2], sparkle: [1.6, 3.4], confetti: [6, 11], envelope: [12, 18], bat: [14, 24],
+    };
 
-    function size() {
-      dpr = Math.min(1.5, devicePixelRatio || 1);
+    function resize() {
+      dpr = Math.min(show ? 1.25 : 1.5, devicePixelRatio || 1);
       W = innerWidth; H = innerHeight;
-      cv.width = W * dpr; cv.height = H * dpr;
+      canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    function make(initial) {
-      const big = cfg.kind === "lantern";
+    function make(initial, kind) {
+      kind = kind || pick(kinds);
+      const [a, b] = SIZE[kind], k = show ? 1.3 : 1;
+      const up = !!RISING[kind];
+      const flake = kind === "snow" && Math.random() < .22;
       return {
-        x: rnd(0, W),
-        y: initial ? rnd(-H * .1, H) : rising ? H + rnd(10, 80) : rnd(-80, -10),
-        r: big ? rnd(9, 16) : cfg.kind === "snow" ? rnd(1.2, 3.4) : cfg.kind === "ember" ? rnd(1, 2.6) : rnd(5, 10),
-        vy: rising ? -rnd(.25, .7) : cfg.kind === "snow" ? rnd(.35, 1) : rnd(.45, 1.1),
-        sway: rnd(.3, 1.2), ph: rnd(0, PI * 2), fr: rnd(.4, 1.1),
-        rot: rnd(0, PI * 2), vr: rnd(-.02, .02),
-        a: rnd(.45, .85), c: pick(cfg.colors),
+        kind, flake,
+        x: rnd(-20, W + 20),
+        y: initial ? rnd(-H * .1, H * 1.05) : up ? H + rnd(20, 120) : rnd(-140, -20),
+        r: (flake ? rnd(8, 15) : rnd(a, b)) * k,
+        vy: (up ? -rnd(.35, .95) : kind === "snow" ? rnd(.5, 1.4) : rnd(.7, 1.7)) * (show ? 1.6 : 1),
+        sway: rnd(.4, 1.6), ph: rnd(0, PI * 2), fr: rnd(.4, 1.2),
+        rot: rnd(0, PI * 2), vr: rnd(-.03, .03),
+        a: rnd(.6, .95), c: pick(cfg.colors), tw: rnd(0, PI * 2),
       };
     }
-    function count() { return cfg.kind === "fireworks" ? INT(Math.min(26, W / 60)) : INT(Math.max(12, Math.min(cfg.kind === "snow" ? 70 : 34, W / (cfg.kind === "snow" ? 22 : 42)))); }
-    function reset() { size(); parts = Array.from({ length: count() }, () => make(true)); }
+    function target() {
+      const base = Math.min(show ? 160 : 48, Math.max(16, W / (show ? 12 : 34)));
+      return INT(kinds.includes("snow") ? base * 1.8 : base);
+    }
+    function reset() { resize(); parts = Array.from({ length: target() }, () => make(true)); }
 
-    function drawBlossom(p) {
-      ctx.fillStyle = p.c;
-      for (let k = 0; k < 5; k++) {
-        ctx.save(); ctx.rotate((k * 2 * PI) / 5);
-        ctx.beginPath(); ctx.ellipse(0, -p.r * .55, p.r * .38, p.r * .58, 0, 0, PI * 2); ctx.fill();
-        ctx.restore();
-      }
-      ctx.fillStyle = "#c2410c"; ctx.beginPath(); ctx.arc(0, 0, p.r * .18, 0, PI * 2); ctx.fill();
-    }
-    function drawPetal(p) {
-      ctx.fillStyle = p.c;
-      ctx.beginPath(); ctx.ellipse(0, 0, p.r * .45, p.r * .9 * Math.abs(Math.cos(p.ph)) + p.r * .15, 0, 0, PI * 2); ctx.fill();
-    }
-    function drawHeart(p) {
-      const s = p.r / 10;
-      ctx.fillStyle = p.c; ctx.scale(s, s);
-      ctx.beginPath(); ctx.moveTo(0, 4);
-      ctx.bezierCurveTo(-10, -4, -6, -12, 0, -6); ctx.bezierCurveTo(6, -12, 10, -4, 0, 4); ctx.fill();
-    }
-    function drawStar(p) {
-      ctx.fillStyle = p.c; ctx.beginPath();
-      for (let k = 0; k < 10; k++) {
-        const rr = k % 2 ? p.r * .42 : p.r, an = (k * PI) / 5 - PI / 2;
-        ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
-      }
-      ctx.closePath(); ctx.fill();
-    }
-    function drawLantern(p) {
-      const r = p.r;
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 3);
-      g.addColorStop(0, "rgba(255,190,90,.45)"); g.addColorStop(1, "rgba(255,190,90,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 3, 0, PI * 2); ctx.fill();
-      ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, r * .8, r, 0, 0, PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(255,240,200,.75)"; ctx.beginPath(); ctx.ellipse(0, 0, r * .35, r * .7, 0, 0, PI * 2); ctx.fill();
-      ctx.fillStyle = "#7a2e12"; ctx.fillRect(-r * .45, -r - 2, r * .9, 3); ctx.fillRect(-r * .45, r - 1, r * .9, 3);
-    }
-    function drawGlow(p) {
-      ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10;
-      ctx.beginPath(); ctx.arc(0, 0, p.r, 0, PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-    }
-    const DRAW = { blossom: drawBlossom, petal: drawPetal, heart: drawHeart, star: drawStar, lantern: drawLantern, snow: drawGlow, ember: drawGlow, fireworks: drawGlow };
+    /* ---- Vẽ từng loại ---- */
+    function glow(c, blur) { ctx.shadowColor = c; ctx.shadowBlur = blur; }
+    const DRAW = {
+      blossom(p) {                                       // hoa mai / đào 5 cánh
+        glow(p.c, p.r * .9);
+        ctx.fillStyle = p.c;
+        for (let k = 0; k < 5; k++) {
+          ctx.save(); ctx.rotate((k * 2 * PI) / 5);
+          ctx.beginPath(); ctx.ellipse(0, -p.r * .55, p.r * .4, p.r * .6, 0, 0, PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#b9380f"; ctx.beginPath(); ctx.arc(0, 0, p.r * .2, 0, PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff2a8";
+        for (let k = 0; k < 5; k++) { const an = (k * 2 * PI) / 5 + .6; ctx.beginPath(); ctx.arc(Math.cos(an) * p.r * .3, Math.sin(an) * p.r * .3, p.r * .06, 0, PI * 2); ctx.fill(); }
+      },
+      petal(p) {
+        glow(p.c, p.r * .6);
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r * .5, p.r * (.25 + .75 * Math.abs(Math.cos(p.ph))), 0, 0, PI * 2); ctx.fill();
+      },
+      heart(p) {
+        const s = p.r / 10;
+        glow(p.c, p.r);
+        ctx.fillStyle = p.c; ctx.scale(s, s);
+        ctx.beginPath(); ctx.moveTo(0, 5);
+        ctx.bezierCurveTo(-11, -4, -6, -13, 0, -6); ctx.bezierCurveTo(6, -13, 11, -4, 0, 5); ctx.fill();
+      },
+      star(p) {
+        glow(p.c, p.r * 1.2);
+        ctx.fillStyle = p.c; ctx.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const rr = k % 2 ? p.r * .42 : p.r, an = (k * PI) / 5 - PI / 2;
+          ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
+        }
+        ctx.closePath(); ctx.fill();
+      },
+      lantern(p) {
+        const r = p.r, flick = .85 + .15 * Math.sin(p.tw * 6);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 3.4);
+        g.addColorStop(0, `rgba(255,190,90,${.5 * flick})`); g.addColorStop(1, "rgba(255,190,90,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 3.4, 0, PI * 2); ctx.fill();
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, r * .82, r, 0, 0, PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(122,46,18,.55)"; ctx.lineWidth = 1;
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.ellipse(0, 0, r * .82 * Math.abs(k * .55 + (k ? 0 : .3)), r, 0, 0, PI * 2); ctx.stroke(); }
+        ctx.fillStyle = `rgba(255,244,210,${.8 * flick})`; ctx.beginPath(); ctx.ellipse(0, r * .1, r * .3, r * .55, 0, 0, PI * 2); ctx.fill();
+        ctx.fillStyle = "#7a2e12"; ctx.fillRect(-r * .45, -r - 3, r * .9, 4); ctx.fillRect(-r * .45, r - 1, r * .9, 4);
+        ctx.fillStyle = "#ffcf4a"; ctx.fillRect(-1, r + 3, 2, r * .7);
+      },
+      snow(p) {
+        if (!p.flake) { glow("#fff", 8); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, PI * 2); ctx.fill(); return; }
+        glow("#cfeaff", 10);
+        ctx.strokeStyle = p.c; ctx.lineWidth = Math.max(1.2, p.r / 7); ctx.lineCap = "round";
+        for (let k = 0; k < 6; k++) {
+          ctx.save(); ctx.rotate((k * PI) / 3);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -p.r);
+          ctx.moveTo(0, -p.r * .55); ctx.lineTo(-p.r * .28, -p.r * .78);
+          ctx.moveTo(0, -p.r * .55); ctx.lineTo(p.r * .28, -p.r * .78);
+          ctx.stroke(); ctx.restore();
+        }
+      },
+      ember(p) { glow(p.c, 14); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, PI * 2); ctx.fill(); },
+      sparkle(p) {
+        const tw = .4 + .6 * Math.abs(Math.sin(p.tw * 2)), r = p.r * (1 + tw);
+        glow(p.c, 12); ctx.fillStyle = p.c; ctx.globalAlpha *= tw;
+        ctx.beginPath(); ctx.moveTo(0, -r * 2.2); ctx.lineTo(r * .4, 0); ctx.lineTo(0, r * 2.2); ctx.lineTo(-r * .4, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-r * 2.2, 0); ctx.lineTo(0, r * .4); ctx.lineTo(r * 2.2, 0); ctx.lineTo(0, -r * .4); ctx.closePath(); ctx.fill();
+      },
+      confetti(p) {
+        ctx.fillStyle = p.c; ctx.scale(1, Math.cos(p.ph * 2));
+        ctx.fillRect(-p.r * .5, -p.r * .25, p.r, p.r * .5);
+      },
+      envelope(p) {                                      // bao lì xì
+        const w = p.r * 1.2, h = p.r * 1.7;
+        glow("#ff3b30", 14);
+        ctx.fillStyle = "#e0201b"; ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#b5120f"; ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, -h * .12); ctx.lineTo(w / 2, -h / 2); ctx.fill();
+        ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(0, -h * .08, w * .2, 0, PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 1; ctx.strokeRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6);
+      },
+      bat(p) {
+        const f = Math.sin(p.tw * 10) * .5;
+        ctx.fillStyle = "#1a0d24"; glow("#b388ff", 10); ctx.scale(p.r / 12, p.r / 12);
+        ctx.beginPath(); ctx.moveTo(0, 2);
+        ctx.quadraticCurveTo(-6, -6 - f * 8, -16, -2 - f * 10); ctx.quadraticCurveTo(-10, 0, -8, 6); ctx.quadraticCurveTo(-4, 2, 0, 6);
+        ctx.quadraticCurveTo(4, 2, 8, 6); ctx.quadraticCurveTo(10, 0, 16, -2 - f * 10); ctx.quadraticCurveTo(6, -6 - f * 8, 0, 2); ctx.fill();
+      },
+    };
 
-    function burst() {
-      const x = rnd(W * .12, W * .88), y = rnd(H * .1, H * .42), c = pick(cfg.colors), n = W < 600 ? 34 : 54;
+    /* ---- Pháo hoa ---- */
+    function launch() {
+      const x = rnd(W * .08, W * .92);
+      const ty = rnd(H * (show ? .08 : .1), H * (show ? .55 : .45));
+      if (show || Math.random() < .5) rockets.push({ x, y: H + 10, ty, vx: rnd(-.6, .6), vy: -rnd(9, 13) * (H / 900 + .3), c: pick(cfg.colors) });
+      else explode(x, ty, pick(cfg.colors));
+    }
+    function explode(x, y, c) {
+      const type = pick(["peony", "peony", "ring", "willow", "crackle", "multi"]);
+      const n = INT((show ? rnd(90, 150) : rnd(60, 95)) * (W < 600 ? .6 : 1));
+      const sp = (show ? rnd(3.2, 6.8) : rnd(2.6, 5)) * (W < 600 ? .75 : 1);
+      const c2 = pick(cfg.colors);
       for (let k = 0; k < n; k++) {
-        const an = (k / n) * PI * 2 + rnd(-.05, .05), sp = rnd(1.4, 3.6);
-        sparks.push({ x, y, px: x, py: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: 1, decay: rnd(.009, .016), c });
+        const an = (k / n) * PI * 2 + rnd(-.04, .04);
+        const v = type === "ring" ? sp : sp * Math.pow(Math.random(), .35);
+        sparks.push({
+          x, y, px: x, py: y, vx: Math.cos(an) * v, vy: Math.sin(an) * v,
+          life: 1, decay: type === "willow" ? rnd(.005, .008) : rnd(.008, .015),
+          g: type === "willow" ? .05 : .04, c: type === "multi" ? (k % 2 ? c : c2) : type === "willow" ? "#ffd98a" : c,
+          tw: type === "crackle", w: show ? 2.6 : 2,
+        });
       }
+      flashes.push({ x, y, r: sp * 34, life: 1, c });
+      if (sparks.length > 3200) sparks.splice(0, sparks.length - 3200);
     }
 
     function frame(t) {
@@ -324,53 +401,206 @@
       const dt = Math.min(3, last ? (t - last) / 16.67 : 1);
       last = t;
       ctx.clearRect(0, 0, W, H);
-      const onHero = scrollY < H * .85;
 
-      if (cfg.kind === "fireworks") {
+      if (cfg.fw) {
         nextBurst -= dt * 16.67;
-        if (nextBurst <= 0 && onHero) { burst(); nextBurst = rnd(900, 2000); }
+        if (nextBurst <= 0) {
+          launch();
+          if (show && Math.random() < .45) launch();
+          nextBurst = show ? rnd(160, 420) : rnd(1100, 2600);
+        }
         ctx.globalCompositeOperation = "lighter";
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const f = flashes[i];
+          f.life -= .045 * dt;
+          if (f.life <= 0) { flashes.splice(i, 1); continue; }
+          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+          g.addColorStop(0, f.c); g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = f.life * .35; ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, PI * 2); ctx.fill();
+        }
         ctx.lineCap = "round";
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          const ox = r.x, oy = r.y;
+          r.vy += .14 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+          ctx.globalAlpha = .9; ctx.strokeStyle = r.c; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(ox, oy + 14); ctx.lineTo(r.x, r.y); ctx.stroke();
+          if (r.y <= r.ty || r.vy >= -1) { explode(r.x, r.y, r.c); rockets.splice(i, 1); }
+        }
         for (let i = sparks.length - 1; i >= 0; i--) {
           const s = sparks[i];
           s.px = s.x; s.py = s.y;
-          s.vx *= Math.pow(.985, dt); s.vy = s.vy * Math.pow(.985, dt) + .035 * dt;
+          const fr = Math.pow(.982, dt);
+          s.vx *= fr; s.vy = s.vy * fr + s.g * dt;
           s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.decay * dt;
           if (s.life <= 0) { sparks.splice(i, 1); continue; }
-          ctx.strokeStyle = s.c; ctx.globalAlpha = Math.max(0, s.life) * .9; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(s.px - s.vx * 2, s.py - s.vy * 2); ctx.lineTo(s.x, s.y); ctx.stroke();
+          let a = Math.min(1, s.life * 1.3);
+          if (s.tw && s.life < .55) a *= Math.random() < .5 ? 1 : .15;
+          ctx.globalAlpha = a; ctx.strokeStyle = s.c; ctx.lineWidth = s.w * (.5 + s.life * .6);
+          ctx.beginPath(); ctx.moveTo(s.px - s.vx * 2.4, s.py - s.vy * 2.4); ctx.lineTo(s.x, s.y); ctx.stroke();
         }
         ctx.globalCompositeOperation = "source-over";
       }
 
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
-        p.ph += .02 * p.fr * dt; p.rot += p.vr * dt;
-        p.y += p.vy * dt; p.x += Math.sin(p.ph) * p.sway * .5 * dt;
-        if (cfg.kind === "fireworks") { p.y += -.15 * dt; }       // ánh lấp lánh trôi lên
-        const out = rising || cfg.kind === "fireworks" ? p.y < -40 : p.y > H + 40;
-        if (out || p.x < -60 || p.x > W + 60) { parts[i] = make(false); if (cfg.kind === "fireworks") parts[i].y = H + 10; continue; }
+        p.ph += .02 * p.fr * dt; p.rot += p.vr * dt; p.tw += .016 * dt;
+        p.y += p.vy * dt; p.x += Math.sin(p.ph) * p.sway * .6 * dt + (p.kind === "bat" ? 1.4 * dt : 0);
+        const up = RISING[p.kind];
+        if ((up ? p.y < -80 : p.y > H + 80) || p.x < -100 || p.x > W + 100) { parts[i] = make(false, p.kind); continue; }
         ctx.save();
-        ctx.globalAlpha = cfg.kind === "fireworks" ? p.a * .5 * (.5 + .5 * Math.sin(p.ph * 3)) : p.a;
-        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        if (cfg.kind === "fireworks") p.r = Math.min(p.r, 1.8);
-        DRAW[cfg.kind](p);
+        ctx.globalAlpha = p.a;
+        ctx.translate(p.x, p.y);
+        if (p.kind !== "lantern" && p.kind !== "bat") ctx.rotate(p.rot);
+        DRAW[p.kind](p);
         ctx.restore();
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
     }
 
-    const running = () => !doc.hidden && !root.classList.contains("cin-open");
-    function sync() {
-      if (running() && !raf) { last = 0; raf = requestAnimationFrame(frame); }
-      else if (!running() && raf) { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); }
-    }
+    function start() { if (!raf && alive) { last = 0; raf = requestAnimationFrame(frame); } }
+    function stop() { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); }
+    const onResize = () => { const w = W; resize(); if (Math.abs(w - W) > 120) parts = Array.from({ length: target() }, () => make(true)); };
     reset();
-    addEventListener("resize", () => { const w = W; size(); if (Math.abs(w - W) > 120) reset(); }, { passive: true });
+    addEventListener("resize", onResize, { passive: true });
+    return {
+      start, stop,
+      destroy() { alive = false; stop(); removeEventListener("resize", onResize); canvas.remove(); },
+      burstNow(n = 6) { for (let k = 0; k < n; k++) setTimeout(() => explode(rnd(W * .1, W * .9), rnd(H * .12, H * .5), pick(cfg.colors)), k * 140); },
+    };
+  }
+
+  let ambient = null;
+  function startAmbient(theme) {
+    const cfg = FX[theme];
+    if (!cfg || mqReduce.matches) return;
+    const cv = doc.createElement("canvas");
+    cv.className = "hol-fx";
+    cv.setAttribute("aria-hidden", "true");
+    doc.body.appendChild(cv);
+    ambient = createFx(cv, cfg, "ambient");
+    const ok = () => !doc.hidden && !root.classList.contains("cin-open") && !root.classList.contains("hol-show-open");
+    const sync = () => (ok() ? ambient.start() : ambient.stop());
     doc.addEventListener("visibilitychange", sync);
     doc.addEventListener("haq:cinema", sync);
-    mqReduce.addEventListener?.("change", () => { if (mqReduce.matches) { cancelAnimationFrame(raf); raf = 0; cv.remove(); } });
+    doc.addEventListener("haq:show", sync);
+    mqReduce.addEventListener?.("change", () => { if (mqReduce.matches && ambient) { ambient.destroy(); ambient = null; } });
     sync();
+  }
+
+  /* ---- Lời chào lớn cho màn chào mừng ---- */
+  function showCopy(a) {
+    const { h, jd, delta } = a;
+    const y = jdToDate(jd).y, ly = toLunar(jd).y;
+    const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
+    const C = {
+      newyear: delta === 1
+        ? { k: "Tết Dương lịch · New Year's Eve", t: `Countdown to <em>${y}</em>`, s: "Thank you for every moment of this year", clock: y }
+        : delta > 1 ? { k: "Tết Dương lịch", t: `Almost <em>${y}</em>`, s: `${days(delta)} to go — still chasing the light` }
+        : { k: "Tết Dương lịch", t: `Happy New Year <em>${y}</em>`, s: "Still young. Still trying. Still chasing the light." },
+      tet: delta > 0
+        ? { k: `Tết Nguyên Đán · ${canChi(ly)}`, t: `Tết is <em>coming</em>`, s: `${days(delta)} to the Year of the ${animal(ly)}` }
+        : { k: delta === 0 ? `Mùng 1 Tết · ${canChi(ly)}` : `Mùng ${1 - delta} Tết · ${canChi(ly)}`, t: "Chúc Mừng<br><em>Năm Mới</em>", s: `Happy Lunar New Year — the Year of the ${animal(ly)}` },
+      midautumn: { k: "Rằm tháng Tám", t: "Tết <em>Trung Thu</em>", s: delta > 0 ? `${days(delta)} to the Mid-Autumn Festival` : "Happy Mid-Autumn Festival — under the fullest moon" },
+      christmas: { k: delta === 1 ? "Christmas Eve" : "Giáng sinh", t: "Merry <em>Christmas</em>", s: delta > 1 ? `${days(delta)} to Christmas` : "Peace, light and warm skies" },
+      valentine: { k: "14 · 02", t: "Happy <em>Valentine's</em>", s: "Love the people who show you the light" },
+      "women-intl": { k: "08 · 03 · Quốc tế Phụ nữ", t: "Happy <em>Women's Day</em>", s: "To every woman who makes the world brighter" },
+      "women-vn": { k: "20 · 10 · Phụ nữ Việt Nam", t: "Happy <em>Women's Day</em>", s: "To every woman who makes the world brighter" },
+      teachers: { k: "20 · 11 · Nhà giáo Việt Nam", t: "Thank you, <em>Teachers</em>", s: "For every lesson that lit the way" },
+      reunification: { k: "30 · 04", t: "Reunification <em>Day</em>", s: "Celebrating one Vietnam" },
+      labour: { k: "01 · 05", t: "Happy <em>Labour Day</em>", s: "To everyone who builds the world" },
+      national: { k: "02 · 09 · Quốc khánh", t: "Happy <em>National Day</em>", s: "Vietnam — proud and bright" },
+      hung: { k: "10 · 03 Âm lịch", t: "Giỗ Tổ <em>Hùng Vương</em>", s: "Remembering where we come from" },
+      halloween: { k: "31 · 10", t: "Happy <em>Halloween</em>", s: "Trick, treat and chase the night" },
+    };
+    return C[h.id] || { k: h.vi, t: h.en, s: "" };
+  }
+
+  /** Màn chào mừng toàn màn hình. countdown: true = đếm 10 giây cuối năm */
+  function openShow(a, opt = {}) {
+    const cfg = FX[a.h.theme];
+    if (!cfg || mqReduce.matches || root.classList.contains("cin-open") || doc.querySelector(".hol-show")) return false;
+    const copy = showCopy(a);
+    const el = doc.createElement("div");
+    el.className = "hol-show" + (cfg.moon ? " has-moon" : "");
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", a.h.en);
+    el.innerHTML = `
+      <div class="hol-show__scrim"></div>
+      <div class="hol-show__moon" aria-hidden="true"></div>
+      <canvas class="hol-show__fx" aria-hidden="true"></canvas>
+      <div class="hol-show__inner">
+        <p class="hol-show__kicker"><span></span>${copy.k}<span></span></p>
+        <h2 class="hol-show__title"><span>${copy.t}</span></h2>
+        <p class="hol-show__clock" data-clock hidden></p>
+        <p class="hol-show__sub">${copy.s}</p>
+      </div>
+      <button class="hol-show__skip" type="button">Enter site <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 2.4 11 8l-5.6 5.6-1.1-1.1L8.8 8 4.3 3.5z"/></svg></button>`;
+    doc.body.appendChild(el);
+    root.classList.add("hol-show-open");
+    doc.dispatchEvent(new CustomEvent("haq:show"));
+    const fx = createFx(el.querySelector(".hol-show__fx"), cfg, "show");
+    fx.start();
+
+    const clock = el.querySelector("[data-clock]");
+    const title = el.querySelector(".hol-show__title span");
+    let tick = 0, endT = 0, closed = false;
+    const remaining = () => { const n = vnNow(); return 86400 - (n.h * 3600 + n.mi * 60 + n.s); };
+
+    if (opt.countdown) {                              // 10 giây cuối cùng của năm
+      clock.hidden = false; clock.classList.add("is-big");
+      title.innerHTML = `Goodbye <em>${copy.clock - 1}</em>`;
+      const step = () => {
+        const left = remaining(), n = vnNow();
+        if (n.y >= copy.clock || left <= 0 || left > 86000) {
+          clearInterval(tick);
+          clock.hidden = true;
+          title.innerHTML = `Happy New Year <em>${copy.clock}</em>`;
+          el.querySelector(".hol-show__kicker").innerHTML = `<span></span>Tết Dương lịch · ${copy.clock}<span></span>`;
+          el.querySelector(".hol-show__sub").textContent = "Still young. Still trying. Still chasing the light.";
+          el.classList.add("is-boom");
+          fx.burstNow(14);
+          endT = setTimeout(close, 12000);
+          return;
+        }
+        clock.textContent = left;
+        clock.classList.remove("pop"); void clock.offsetWidth; clock.classList.add("pop");
+      };
+      step(); tick = setInterval(step, 1000);
+    } else {
+      if (copy.clock && !fakeDate) {
+        clock.hidden = false;
+        const paint = () => {
+          let l = remaining(); const hh = INT(l / 3600); l -= hh * 3600; const mm = INT(l / 60);
+          clock.innerHTML = `<b>${pad(hh)}</b><i>:</i><b>${pad(mm)}</b><i>:</i><b>${pad(l - mm * 60)}</b>`;
+        };
+        paint(); tick = setInterval(paint, 1000);
+      }
+      endT = setTimeout(close, 8200);
+    }
+
+    function close() {
+      if (closed) return;
+      closed = true;
+      clearInterval(tick); clearTimeout(endT);
+      el.classList.add("is-out");
+      setTimeout(() => {
+        fx.destroy(); el.remove();
+        root.classList.remove("hol-show-open");
+        doc.removeEventListener("keydown", onKey, true);
+        window.__haqCelebrating = false;
+        doc.dispatchEvent(new CustomEvent("haq:show"));
+        doc.dispatchEvent(new CustomEvent("haq:celebrate-end"));
+      }, 900);
+    }
+    const onKey = (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); } };
+    doc.addEventListener("keydown", onKey, true);
+    el.addEventListener("click", close);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
+    setTimeout(() => el.querySelector(".hol-show__skip").focus({ preventScroll: true }), 400);
+    return true;
   }
 
   /* ======================= Banner lời chúc ======================= */
@@ -524,8 +754,33 @@
     const a = activeHoliday(today);
     if (!a) return;
     root.dataset.holiday = a.h.theme;
-    startFx(a.h.theme);
+    const meta = doc.querySelector('meta[name="theme-color"]');
+    const bg = getComputedStyle(root).getPropertyValue("--navy-900").trim();
+    if (meta && bg) meta.content = bg;
+    startAmbient(a.h.theme);
     showBanner(a, openCal);
+
+    // Màn chào mừng toàn màn hình: mỗi ngày một lần (?celebrate để xem lại)
+    const key = `haq-show-${a.h.id}-${n.y}-${n.m}-${n.d}`;
+    if ((params.has("celebrate") || params.has("countdown") || !store.get(key)) && !mqReduce.matches && !params.has("countdown")) {
+      window.__haqCelebrating = true;
+      setTimeout(() => {
+        if (openShow(a)) store.set(key, "1");
+        else { window.__haqCelebrating = false; doc.dispatchEvent(new CustomEvent("haq:celebrate-end")); }
+      }, 250);
+    }
+
+    // Giao thừa: 10 giây cuối tự mở màn đếm ngược rồi bắn pháo hoa
+    if (a.h.id === "newyear" && a.delta === 1 && !fakeDate) {
+      const iv = setInterval(() => {
+        const t = vnNow(), left = 86400 - (t.h * 3600 + t.mi * 60 + t.s);
+        if (left > 11 || left <= 0) return;
+        clearInterval(iv);
+        const cur = doc.querySelector(".hol-show");
+        if (cur) cur.click();
+        setTimeout(() => openShow(a, { countdown: true }), cur ? 950 : 0);
+      }, 500);
+    }
   }
 
   // để kiểm tra từ console
