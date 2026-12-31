@@ -51,7 +51,7 @@
     cin.setAttribute("aria-label", "Moments recap");
     cin.innerHTML = `
       <div class="cin__gate" data-gate>
-        <div class="cin__gate-bg" aria-hidden="true">${bgPick.map((s) => `<div><img src="${s}" alt="" decoding="async"></div>`).join("")}</div>
+        <div class="cin__gate-bg" aria-hidden="true">${bgPick.map((s) => `<div><img data-src="${s}" alt="" decoding="async"></div>`).join("")}</div>
         <div class="cin__gate-inner">
           <p class="cin__kicker"><span class="cin__kline"></span>A visual diary <span aria-hidden="true">·</span> Hoàng Anh Quân</p>
           <h2 class="cin__gate-title"><span class="cin__ln"><span>Moments</span></span><span class="cin__ln"><em>Recap</em></span></h2>
@@ -388,6 +388,7 @@
       player.hidden = true;
       gate.hidden = false;
       cin.classList.add("is-gate");
+      gate.querySelectorAll("img[data-src]").forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); });
       lockPage(true);
       cin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still() ? 1 : 700, easing: EASE });
       setTimeout(() => $("[data-play]").focus({ preventScroll: true }), 50);
@@ -507,16 +508,37 @@
       startPlayer();
     });
 
-    /* ---------------- Hiện màn hỏi khi vào trang ---------------- */
-    const force = /[?&]recap\b/.test(location.search);
-    if (force || !store.get()) {
-      // ưu tiên tải ảnh nền của màn hỏi + 2 ảnh đầu
-      setTimeout(() => {
-        // đợi màn chào mừng ngày lễ (holidays.js) xong rồi mới hỏi xem recap
-        if (window.__haqCelebrating) doc.addEventListener("haq:celebrate-end", () => setTimeout(openGate, 200), { once: true });
-        else openGate();
-      }, 350);
+    /* ---------------- Lời mời xem recap ----------------
+       Không chặn nội dung: một thẻ nhỏ ở góc, mỗi phiên một lần.
+       ?recap = mở thẳng màn hỏi toàn màn hình như trước. */
+    const thumb = (src) => src.replace(/\.jpg$/, "-480.webp");
+    function showInvite() {
+      if (phase !== "off" || doc.querySelector(".cin-invite")) return;
+      const inv = doc.createElement("aside");
+      inv.className = "cin-invite";
+      inv.setAttribute("aria-label", "Moments recap");
+      inv.innerHTML = `
+        <button class="cin-invite__main" type="button">
+          <span class="cin-invite__thumbs" aria-hidden="true">${bgPick.map((src) => `<img src="${thumb(src)}" alt="" decoding="async">`).join("")}<i><svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z"/></svg></i></span>
+          <span class="cin-invite__text"><b>Watch the recap</b><small>${N} moments · ${runtime}</small></span>
+        </button>
+        <button class="cin-invite__x" type="button" aria-label="Dismiss">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 2.5 8 6.9l4.4-4.4 1.1 1.1L9.1 8l4.4 4.4-1.1 1.1L8 9.1l-4.4 4.4-1.1-1.1L6.9 8 2.5 3.6z"/></svg>
+        </button>`;
+      const bye = () => { store.set(); inv.classList.remove("is-in"); setTimeout(() => inv.remove(), 500); };
+      inv.querySelector(".cin-invite__main").addEventListener("click", () => { bye(); startPlayer(); });
+      inv.querySelector(".cin-invite__x").addEventListener("click", bye);
+      doc.addEventListener("haq:cinema", (e) => { if (e.detail?.open) inv.remove(); });
+      doc.body.appendChild(inv);
+      requestAnimationFrame(() => requestAnimationFrame(() => inv.classList.add("is-in")));
     }
+    const whenFree = (fn, ms) => {
+      const go = () => setTimeout(fn, ms);
+      if (window.__haqCelebrating) doc.addEventListener("haq:celebrate-end", go, { once: true });
+      else go();
+    };
+    if (/[?&]recap\b/.test(location.search)) whenFree(openGate, 350);
+    else if (!store.get()) whenFree(showInvite, 4000);
   }
 
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot, { once: true });

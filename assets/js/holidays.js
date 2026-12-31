@@ -243,6 +243,10 @@
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0, dpr = 1, parts = [], sparks = [], rockets = [], flashes = [], raf = 0, last = 0;
     let nextBurst = show ? 200 : 900, alive = true;
+    // Máy yếu / tiết kiệm dữ liệu: bớt hạt ngay từ đầu; khi FPS tụt thì tự giảm tiếp
+    const nav = navigator;
+    const lowEnd = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 || !!nav.connection?.saveData;
+    let quality = lowEnd ? .55 : 1, slowFrames = 0, sampled = 0;
     const kinds = show ? cfg.show : cfg.ambient;
     const rnd = (a, b) => a + Math.random() * (b - a);
     const pick = (a) => a[INT(Math.random() * a.length)];
@@ -253,7 +257,7 @@
     };
 
     function resize() {
-      dpr = Math.min(show ? 1.25 : 1.5, devicePixelRatio || 1);
+      dpr = Math.min(lowEnd ? 1 : show ? 1.25 : 1.5, devicePixelRatio || 1);
       W = innerWidth; H = innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -276,7 +280,7 @@
     }
     function target() {
       const base = Math.min(show ? 160 : 48, Math.max(16, W / (show ? 12 : 34)));
-      return INT(kinds.includes("snow") ? base * 1.8 : base);
+      return Math.max(8, INT((kinds.includes("snow") ? base * 1.8 : base) * quality));
     }
     function reset() { resize(); parts = Array.from({ length: target() }, () => make(true)); }
 
@@ -401,13 +405,23 @@
       const dt = Math.min(3, last ? (t - last) / 16.67 : 1);
       last = t;
       ctx.clearRect(0, 0, W, H);
+      // tự điều chỉnh: >40% khung hình chậm (< ~40fps) trong 2 giây → giảm 35% số hạt
+      if (++sampled <= 120) { if (dt > 1.5) slowFrames++; }
+      else {
+        if (slowFrames > 48 && quality > .25) {
+          quality *= .65;
+          parts.length = target();
+          if (sparks.length > 1200 * quality) sparks.splice(0, sparks.length - INT(1200 * quality));
+        }
+        sampled = slowFrames = 0;
+      }
 
       if (cfg.fw) {
         nextBurst -= dt * 16.67;
         if (nextBurst <= 0) {
           launch();
           if (show && Math.random() < .45) launch();
-          nextBurst = show ? rnd(160, 420) : rnd(1100, 2600);
+          nextBurst = (show ? rnd(160, 420) : rnd(1100, 2600)) / Math.max(.4, quality);
         }
         ctx.globalCompositeOperation = "lighter";
         for (let i = flashes.length - 1; i >= 0; i--) {
@@ -648,8 +662,8 @@
     const t = jdToDate(todayJd), tl = toLunar(todayJd);
     btn.innerHTML = `
       <span class="hol-cal-btn__tile" aria-hidden="true"><small>${MONTHS[t.m - 1].slice(0, 3)}</small><b>${t.d}</b></span>
-      <span class="hol-cal-btn__lunar">${tl.d}/${tl.m}<small> lunar</small></span>`;
-    btn.setAttribute("aria-label", `Calendar — today is ${WD[weekday(todayJd)]}, ${t.d} ${MONTHS[t.m - 1]} ${t.y}`);
+      <span class="hol-cal-btn__lunar">${tl.d}/${tl.m}<small> lunar</small></span>
+      <span class="hol-sr">Open calendar — today is ${WD[weekday(todayJd)]}, ${t.d} ${MONTHS[t.m - 1]} ${t.y}</span>`;
 
     const panel = doc.createElement("div");
     panel.className = "hol-cal";

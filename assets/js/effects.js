@@ -944,7 +944,7 @@
     stage.textContent = "";
 
     const slides = shots.map((s, i) => {
-      const fig = el("figure", "reel__slide " + (s.ratio >= 1.3 ? "shape-wide" : s.ratio <= .85 ? "shape-tall" : "shape-square"), stage);
+      const fig = el("div", "reel__slide " + (s.ratio >= 1.3 ? "shape-wide" : s.ratio <= .85 ? "shape-tall" : "shape-square"), stage);
       fig.setAttribute("role", "group");
       fig.setAttribute("aria-roledescription", "slide");
       fig.setAttribute("aria-label", `${i + 1} of ${N}: ${s.title}`);
@@ -953,7 +953,7 @@
       back.alt = ""; back.decoding = "async";
       const media = el("img", "reel__media", fig);
       media.alt = s.alt; media.decoding = "async";
-      const cap = el("figcaption", "reel__caption", fig);
+      const cap = el("div", "reel__caption", fig);
       el("strong", "", cap).textContent = s.title;
       if (s.sub) el("span", "", cap).textContent = s.sub;
       return fig;
@@ -973,10 +973,12 @@
       const f = slides[i];
       if (f.dataset.loaded) return;
       f.dataset.loaded = "1";
-      f.querySelectorAll("img").forEach((im) => { im.src = shots[i].src; });
+      const src = shots[i].src.replace(/\.jpg$/, "-960.webp");
+      f.querySelectorAll("img").forEach((im) => { im.src = src; });
     };
 
     let idx = -1, elapsed = 0, last = 0, raf = 0, leaveT = 0;
+    let near = !("IntersectionObserver" in window);
     let playing = motionOK(), inView = false;
     const running = () => playing && inView && !doc.hidden && !root.classList.contains("cin-open");
 
@@ -998,7 +1000,7 @@
         }
       }
       idx = n; elapsed = 0; last = 0;
-      load(n); load((n + 1) % N);
+      if (near) { load(n); load((n + 1) % N); }
       const cur = slides[n];
       const media = cur.querySelector(".reel__media");
       media.style.animation = "none"; void media.offsetWidth; media.style.animation = "";  // chạy lại Ken Burns
@@ -1046,7 +1048,11 @@
       if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
     });
 
-    if ("IntersectionObserver" in window) {
+    if (!near) {
+      new IntersectionObserver(([en], o) => {                  // còn ~1 màn hình nữa mới tới: bắt đầu tải ảnh
+        if (!en.isIntersecting) return;
+        near = true; o.disconnect(); load(idx); load((idx + 1) % N);
+      }, { rootMargin: "100% 0px" }).observe(stage);
       new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: .35 }).observe(stage);
     } else inView = true;
     doc.addEventListener("visibilitychange", sync);

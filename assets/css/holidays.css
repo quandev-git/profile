@@ -153,7 +153,7 @@ html[data-holiday] .btn:hover { box-shadow: 0 16px 38px -14px color-mix(in srgb,
 }
 .hol-cal-btn__tile small {
   display: block; width: 100%; padding: 3px 0 2px; text-align: center;
-  background: var(--cyan-400); color: #fff; font-size: .66rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  background: var(--cyan-400); color: var(--navy-900); font-size: .66rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
 }
 .hol-cal-btn__tile b { font-family: var(--font-display); font-size: 1.85rem; font-weight: 600; padding-bottom: 3px; font-variant-numeric: lining-nums; }
 .hol-cal-btn__lunar { display: grid; line-height: 1.25; font-size: 1rem; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -324,3 +324,4 @@ html.hol-show-open .hol-banner, html.hol-show-open .hol-cal-btn, html.hol-show-o
 @keyframes hol-rise { from { opacity: 0; transform: translateY(60%) scale(.96); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes hol-boom { from { opacity: 0; transform: scale(.6); filter: blur(20px); } 60% { transform: scale(1.06); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
 @media (max-width: 640px) { .hol-show__moon { left: 62%; top: 22%; width: 70vmin; } }
+.hol-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

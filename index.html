@@ -18,16 +18,24 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Hoàng Anh Quân">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hoàng Anh Quân — Sky & Ocean">
+  <meta name="twitter:description" content="Still young. Still trying. Still chasing the light.">
+  <meta name="twitter:image" content="https://hoangquan68.id.vn/assets/img/og-cover.jpg">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Hoàng Anh Quân", "alternateName": "Hoang Anh Quan", "url": "https://hoangquan68.id.vn/", "image": "https://hoangquan68.id.vn/assets/img/og-cover.jpg", "jobTitle": "Embedded Linux & IoT Engineer", "description": "Computer Engineering student specialising in embedded systems, IoT and Linux-based computer vision — and a photographer of sky, sea and light.", "knowsAbout": ["Embedded systems", "Embedded Linux", "FreeRTOS", "Zephyr RTOS", "IoT", "Bluetooth Low Energy", "Computer vision", "Photography"], "address": {"@type": "PostalAddress", "addressCountry": "VN"}, "sameAs": ["https://www.instagram.com/_haq_298/", "https://www.facebook.com/quan.ha2984", "https://www.linkedin.com/in/hoang-anh-quan-62a0b934b", "https://github.com/hoanganhquan29082004-wq"]}</script>
 
-  <link rel="preload" as="image" href="assets/img/khoanh-khac-01.jpg" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/khoanh-khac-01-480.avif 480w, assets/img/khoanh-khac-01-960.avif 960w" imagesizes="100vw" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261231d">
-  <link rel="stylesheet" href="assets/css/effects.css?v=20261231d">
-  <link rel="stylesheet" href="assets/css/recap.css?v=20261231d">
-  <link rel="stylesheet" href="assets/css/holidays.css?v=20261231d">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231f">
+  <link rel="stylesheet" href="assets/css/effects.css?v=20261231f">
+  <link rel="stylesheet" href="assets/css/recap.css?v=20261231f">
+  <link rel="stylesheet" href="assets/css/holidays.css?v=20261231f">
   <script>
     /* Hide content awaiting effects only while JS works; undone after 3s if effects.js fails to load */
     (function (r) {
@@ -38,9 +46,23 @@
       }, 3000);
     })(document.documentElement);
   </script>
-  <script defer src="assets/js/effects.js?v=20261231d"></script>
-  <script defer src="assets/js/recap.js?v=20261231d"></script>
-  <script defer src="assets/js/holidays.js?v=20261231d"></script>
+  <script defer src="assets/js/effects.js?v=20261231f"></script>
+  <script defer src="assets/js/recap.js?v=20261231f"></script>
+  <script defer src="assets/js/holidays.js?v=20261231f"></script>
+  <!-- Google Analytics 4 (Firebase): tải trễ để không làm chậm trang -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "G-KHS9WJK63Q");
+    addEventListener("load", function () {
+      setTimeout(function () {
+        var s = document.createElement("script");
+        s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=G-KHS9WJK63Q";
+        document.head.appendChild(s);
+      }, 1500);
+    });
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -65,7 +87,7 @@
     <section id="home" class="hero hero--photo" data-scene data-water data-parallax-root aria-labelledby="hero-title">
       <div class="hero__layers" aria-hidden="true">
         <div class="layer layer--photo" data-depth="0.35" data-speed="0.3">
-          <img src="assets/img/khoanh-khac-01.jpg" alt="" width="960" height="1280" fetchpriority="high" decoding="async">
+          <picture><source type="image/avif" srcset="assets/img/khoanh-khac-01-480.avif 480w, assets/img/khoanh-khac-01-960.avif 960w" sizes="100vw"><source type="image/webp" srcset="assets/img/khoanh-khac-01-480.webp 480w, assets/img/khoanh-khac-01-960.webp 960w" sizes="100vw"><img src="assets/img/khoanh-khac-01.jpg" alt="" width="960" height="1280" fetchpriority="high" decoding="async"></picture>
         </div>
         <div class="layer layer--clouds-near" data-depth="1.1" data-speed="-0.12">
           <span class="cloud" style="--x:-10%;--y:-4%;--w:42vw;--o:.22;--dur:90s;--travel:6vw;--b:14px"></span>
@@ -101,98 +123,98 @@
         <ul class="gallery" data-seq="media" data-water>
           <li class="gallery__item" data-reveal style="--i:0">
             <a class="photo" href="assets/img/khoanh-khac-01.jpg" data-lightbox data-glare data-caption="Ready to paddle — a board, a bridge and a wide river">
-              <img src="assets/img/khoanh-khac-01.jpg" alt="Hoàng Anh Quân standing next to a paddleboard on a riverbank, a cable-stayed bridge behind" width="960" height="1280" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-01-480.avif 480w, assets/img/khoanh-khac-01-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-01-480.webp 480w, assets/img/khoanh-khac-01-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-01.jpg" alt="Hoàng Anh Quân standing next to a paddleboard on a riverbank, a cable-stayed bridge behind" width="960" height="1280" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Ready to paddle</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:1">
             <a class="photo" href="assets/img/khoanh-khac-02.jpg" data-lightbox data-glare data-caption="Ride to the sea — a bike, a helmet and a low sun">
-              <img src="assets/img/khoanh-khac-02.jpg" alt="Bicycle handlebars and a helmet in the foreground, the sun low over a beach" width="1280" height="720" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-02-480.avif 480w, assets/img/khoanh-khac-02-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-02-480.webp 480w, assets/img/khoanh-khac-02-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-02.jpg" alt="Bicycle handlebars and a helmet in the foreground, the sun low over a beach" width="1280" height="720" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Ride to the sea</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:2">
             <a class="photo" href="assets/img/khoanh-khac-03.jpg" data-lightbox data-glare data-caption="City after rain — streetlights on wet asphalt">
-              <img src="assets/img/khoanh-khac-03.jpg" alt="Night street seen from above, the wet road reflecting city lights" width="720" height="954" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-03-480.avif 480w, assets/img/khoanh-khac-03-960.avif 720w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-03-480.webp 480w, assets/img/khoanh-khac-03-960.webp 720w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-03.jpg" alt="Night street seen from above, the wet road reflecting city lights" width="720" height="954" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">City after rain</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:3">
             <a class="photo" href="assets/img/khoanh-khac-04.jpg" data-lightbox data-glare data-caption="Golden shore — the sun sinking behind the clouds">
-              <img src="assets/img/khoanh-khac-04.jpg" alt="Golden sunset over the sea with dramatic clouds and people on the shore" width="826" height="553" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-04-480.avif 480w, assets/img/khoanh-khac-04-960.avif 826w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-04-480.webp 480w, assets/img/khoanh-khac-04-960.webp 826w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-04.jpg" alt="Golden sunset over the sea with dramatic clouds and people on the shore" width="826" height="553" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Golden shore</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:4">
             <a class="photo" href="assets/img/khoanh-khac-05.jpg" data-lightbox data-glare data-caption="Spring blossoms — pink petals against misty mountains">
-              <img src="assets/img/khoanh-khac-05.jpg" alt="Pink blossoms on an old tree, with crowds and misty mountains behind" width="960" height="1280" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-05-480.avif 480w, assets/img/khoanh-khac-05-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-05-480.webp 480w, assets/img/khoanh-khac-05-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-05.jpg" alt="Pink blossoms on an old tree, with crowds and misty mountains behind" width="960" height="1280" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Spring blossoms</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:5">
             <a class="photo" href="assets/img/khoanh-khac-06.jpg" data-lightbox data-glare data-caption="Rooftop sunset — the sky burns orange over the city">
-              <img src="assets/img/khoanh-khac-06.jpg" alt="Orange band of sunset over city rooftops at dusk" width="720" height="1280" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-06-480.avif 480w, assets/img/khoanh-khac-06-960.avif 720w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-06-480.webp 480w, assets/img/khoanh-khac-06-960.webp 720w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-06.jpg" alt="Orange band of sunset over city rooftops at dusk" width="720" height="1280" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Rooftop sunset</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:6">
             <a class="photo" href="assets/img/khoanh-khac-07.jpg" data-lightbox data-glare data-caption="Coastal lookout — bare trees above the open sea">
-              <img src="assets/img/khoanh-khac-07.jpg" alt="Bare trees on a hilltop lookout over the sea, motorbikes parked nearby" width="1280" height="960" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-07-480.avif 480w, assets/img/khoanh-khac-07-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-07-480.webp 480w, assets/img/khoanh-khac-07-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-07.jpg" alt="Bare trees on a hilltop lookout over the sea, motorbikes parked nearby" width="1280" height="960" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Coastal lookout</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:7">
             <a class="photo" href="assets/img/khoanh-khac-08.jpg" data-lightbox data-glare data-caption="After the rain — a rainbow over the old roof">
-              <img src="assets/img/khoanh-khac-08.jpg" alt="Rainbow arching over an old tiled roof under a teal sky" width="1081" height="771" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-08-480.avif 480w, assets/img/khoanh-khac-08-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-08-480.webp 480w, assets/img/khoanh-khac-08-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-08.jpg" alt="Rainbow arching over an old tiled roof under a teal sky" width="1081" height="771" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">After the rain</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:8">
             <a class="photo" href="assets/img/khoanh-khac-09.jpg" data-lightbox data-glare data-caption="Ancient towers — red brick under a blue sky">
-              <img src="assets/img/khoanh-khac-09.jpg" alt="Hoàng Anh Quân sitting in front of an ancient red-brick tower under a blue sky" width="960" height="1280" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-09-480.avif 480w, assets/img/khoanh-khac-09-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-09-480.webp 480w, assets/img/khoanh-khac-09-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-09.jpg" alt="Hoàng Anh Quân sitting in front of an ancient red-brick tower under a blue sky" width="960" height="1280" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Ancient towers</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:9">
             <a class="photo" href="assets/img/khoanh-khac-10.jpg" data-lightbox data-glare data-caption="Fields at dusk — a pastel sky from the road">
-              <img src="assets/img/khoanh-khac-10.jpg" alt="Green fields under a pastel dusk sky, power lines overhead" width="1280" height="706" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-10-480.avif 480w, assets/img/khoanh-khac-10-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-10-480.webp 480w, assets/img/khoanh-khac-10-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-10.jpg" alt="Green fields under a pastel dusk sky, power lines overhead" width="1280" height="706" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Fields at dusk</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:10">
             <a class="photo" href="assets/img/khoanh-khac-11.jpg" data-lightbox data-glare data-caption="On the river — the bridge seen from the water">
-              <img src="assets/img/khoanh-khac-11.jpg" alt="Paddleboard deck with gear on a wide river, a cable-stayed bridge in the distance" width="720" height="1280" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-11-480.avif 480w, assets/img/khoanh-khac-11-960.avif 720w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-11-480.webp 480w, assets/img/khoanh-khac-11-960.webp 720w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-11.jpg" alt="Paddleboard deck with gear on a wide river, a cable-stayed bridge in the distance" width="720" height="1280" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">On the river</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:11">
             <a class="photo" href="assets/img/khoanh-khac-12.jpg" data-lightbox data-glare data-caption="River sunset — clouds on fire above the water">
-              <img src="assets/img/khoanh-khac-12.jpg" alt="Sunset over a river with dramatic clouds, a railing and a tree line in the foreground" width="1020" height="1020" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-12-480.avif 480w, assets/img/khoanh-khac-12-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-12-480.webp 480w, assets/img/khoanh-khac-12-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-12.jpg" alt="Sunset over a river with dramatic clouds, a railing and a tree line in the foreground" width="1020" height="1020" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">River sunset</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:12">
             <a class="photo" href="assets/img/khoanh-khac-13.jpg" data-lightbox data-glare data-caption="Phoenix at night — a stone bird lit gold against the dark">
-              <img src="assets/img/khoanh-khac-13.jpg" alt="Phoenix statue with spread wings on a lit granite pillar, palm trees in the night behind" width="960" height="1280" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-13-480.avif 480w, assets/img/khoanh-khac-13-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-13-480.webp 480w, assets/img/khoanh-khac-13-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-13.jpg" alt="Phoenix statue with spread wings on a lit granite pillar, palm trees in the night behind" width="960" height="1280" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Phoenix at night</span>
             </a>
           </li>
           <li class="gallery__item" data-reveal style="--i:13">
             <a class="photo" href="assets/img/khoanh-khac-14.jpg" data-lightbox data-glare data-caption="Lanterns and blossoms — yellow flowers beside a glowing pagoda roof">
-              <img src="assets/img/khoanh-khac-14.jpg" alt="Yellow blossoms beside a pagoda-style roof with glowing dragon ornaments and red lanterns at night" width="960" height="1280" loading="lazy" decoding="async">
+              <picture><source type="image/avif" srcset="assets/img/khoanh-khac-14-480.avif 480w, assets/img/khoanh-khac-14-960.avif 960w" sizes="(max-width: 860px) 50vw, 390px"><source type="image/webp" srcset="assets/img/khoanh-khac-14-480.webp 480w, assets/img/khoanh-khac-14-960.webp 960w" sizes="(max-width: 860px) 50vw, 390px"><img src="assets/img/khoanh-khac-14.jpg" alt="Yellow blossoms beside a pagoda-style roof with glowing dragon ornaments and red lanterns at night" width="960" height="1280" loading="lazy" decoding="async"></picture>
               <span class="photo__sheen" aria-hidden="true"></span>
               <span class="photo__label">Lanterns and blossoms</span>
             </a>
@@ -206,7 +228,7 @@
             <h3 id="reel-title" class="reel__title">Every moment, in one slow reel</h3>
           </header>
           <div class="reel__stage" data-reel-stage>
-            <img class="reel__fallback" src="assets/img/khoanh-khac-12.jpg" alt="Sunset over a river with dramatic clouds" width="1020" height="1020" loading="lazy" decoding="async">
+            <img class="reel__fallback" src="assets/img/khoanh-khac-12-480.webp" alt="Sunset over a river with dramatic clouds" width="1020" height="1020" loading="lazy" decoding="async">
           </div>
           <div class="reel__bar">
             <button class="reel__btn" type="button" data-reel-prev aria-label="Previous moment">
@@ -292,7 +314,7 @@
     <section id="about" class="section section--about" data-scene aria-labelledby="about-title">
       <div class="container about">
         <div class="about__visual photo" data-water data-glare data-seq="media">
-          <img src="assets/img/khoanh-khac-09.jpg" alt="Hoàng Anh Quân sitting in front of an ancient red-brick tower under a blue sky" width="960" height="1280" loading="lazy" decoding="async">
+          <picture><source type="image/avif" srcset="assets/img/khoanh-khac-09-480.avif 480w, assets/img/khoanh-khac-09-960.avif 960w" sizes="(max-width: 860px) calc(100vw - 32px), 480px"><source type="image/webp" srcset="assets/img/khoanh-khac-09-480.webp 480w, assets/img/khoanh-khac-09-960.webp 960w" sizes="(max-width: 860px) calc(100vw - 32px), 480px"><img src="assets/img/khoanh-khac-09.jpg" alt="Hoàng Anh Quân sitting in front of an ancient red-brick tower under a blue sky" width="960" height="1280" loading="lazy" decoding="async"></picture>
           <span class="photo__sheen" aria-hidden="true"></span>
         </div>
         <div class="about__text">

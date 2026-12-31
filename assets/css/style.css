@@ -481,3 +481,9 @@ p { margin: 0 0 1em; }
   .cloud, .sea-wave, .sea-glint, .sun, .wave-divider svg, .scroll-cue span { animation: none !important; }
   .btn, .photo, .photo img, .world-card { transition-duration: .01ms !important; }
 }
+
+/* <picture> không tạo hộp riêng: bố cục giữ nguyên như <img> */
+picture { display: contents; }
+
+/* Link trong đoạn văn phải phân biệt được không chỉ bằng màu (WCAG 1.4.1) */
+.about__facts dd a, .site-footer p a { text-decoration: underline; text-underline-offset: 3px; }
